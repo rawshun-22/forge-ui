@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ORION_SYSTEM | FEEL CHECK</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #0a0a0f;
+            overflow: hidden;
+        }
+
+        .nebula {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(132, 43, 210, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 158, 185, 0.1) 0%, transparent 40%);
+            filter: blur(80px);
+            z-index: -2;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 120px, #ddd, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.3;
+            z-index: -1;
+            animation: drift 120s linear infinite;
+        }
+
+        @keyframes drift {
+            from { transform: translateY(0); }
+            to { transform: translateY(-1000px); }
+        }
+
+        .glass-card {
+            background: rgba(19, 19, 24, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-bar-fill {
+            width: 0%;
+            transition: width 1.2s ease-out;
+        }
+
+        .glow-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ddb7ff, transparent);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(45deg, #842bd2, #4cd7f6);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#ddb7ff",
+                        "secondary": "#adc6ff",
+                        "primary-fixed": "#f0dbff",
+                        "tertiary-fixed": "#acedff",
+                        "on-primary-container": "#400071",
+                        "outline": "#988d9f",
+                        "surface-variant": "#35343a",
+                        "surface-container-high": "#2a292f",
+                        "secondary-fixed": "#d8e2ff",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "primary-container": "#b76dff",
+                        "background": "#131318",
+                        "on-tertiary-fixed": "#001f26",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#1b1b20",
+                        "on-secondary-container": "#e6ecff",
+                        "surface-container": "#1f1f25",
+                        "secondary-container": "#0566d9",
+                        "primary": "#ddb7ff",
+                        "on-error": "#690005",
+                        "surface": "#131318",
+                        "surface-container-highest": "#35343a",
+                        "tertiary": "#4cd7f6",
+                        "inverse-primary": "#842bd2",
+                        "on-tertiary": "#003640",
+                        "on-background": "#e4e1e9",
+                        "outline-variant": "#4d4354",
+                        "surface-bright": "#39383e",
+                        "primary-fixed-dim": "#ddb7ff",
+                        "on-tertiary-container": "#002f38",
+                        "on-surface-variant": "#cfc2d6",
+                        "on-surface": "#e4e1e9",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#002e6a",
+                        "on-secondary-fixed": "#001a42",
+                        "inverse-on-surface": "#303036",
+                        "error": "#ffb4ab",
+                        "on-secondary-fixed-variant": "#004395",
+                        "surface-dim": "#131318",
+                        "on-primary-fixed": "#2c0051",
+                        "on-primary": "#490080",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "tertiary-container": "#009eb9",
+                        "on-primary-fixed-variant": "#6900b3",
+                        "inverse-surface": "#e4e1e9",
+                        "surface-container-lowest": "#0e0e13"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-md": "16px",
+                        "margin-desktop": "48px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "display-lg-mobile": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "code-snippet": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-sm": ["13px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "code-snippet": ["14px", {"lineHeight": "1.5", "letterSpacing": "0", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="flex flex-col min-h-screen">
+<div class="nebula"></div>
+<div class="stars"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full bg-surface/40 backdrop-blur-xl border-b border-white/10 shadow-[0_0_20px_rgba(0,242,255,0.15)] z-50">
+<div class="flex justify-between items-center px-margin-desktop py-4 w-full">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tighter">FORGE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant opacity-60 uppercase tracking-widest">// ANALYSIS COMPLETE</span>
+</div>
+<div class="px-3 py-1 rounded-full border border-white/10 font-label-sm text-[11px] uppercase tracking-widest transition-colors duration-500" id="genre-badge">
+                PENDING_GENRE
+            </div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex flex-col items-center justify-center p-6 mt-16">
+<!-- Main Analysis Card -->
+<div class="glass-card w-full max-w-[520px] rounded-xl relative overflow-hidden px-[48px] py-[40px] flex flex-col gap-8">
+<!-- Glow Accent -->
+<div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent"></div>
+<!-- Card Header -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-[11px] text-primary tracking-[4px] uppercase">FEEL CHECK</span>
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold">Interface Analysis Report</h1>
+</div>
+<!-- Metrics Container -->
+<div class="flex flex-col gap-6" id="metrics-container">
+<!-- Metric Bar: Atmosphere -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Atmosphere</span>
+<span class="font-code-snippet text-code-snippet text-on-surface" data-target="91">0%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest/30 rounded-full overflow-hidden">
+<div class="progress-bar-fill h-full bg-primary" data-width="91%" id="bar-1"></div>
+</div>
+</div>
+<!-- Metric Bar: Readability -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Readability</span>
+<span class="font-code-snippet text-code-snippet text-on-surface" data-target="87">0%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest/30 rounded-full overflow-hidden">
+<div class="progress-bar-fill h-full bg-primary" data-width="87%" id="bar-2"></div>
+</div>
+</div>
+<!-- Metric Bar: Visual Consistency -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Visual Consistency</span>
+<span class="font-code-snippet text-code-snippet text-on-surface" data-target="94">0%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest/30 rounded-full overflow-hidden">
+<div class="progress-bar-fill h-full bg-primary" data-width="94%" id="bar-3"></div>
+</div>
+</div>
+<!-- Metric Bar: Player Immersion -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Player Immersion</span>
+<span class="font-code-snippet text-code-snippet text-on-surface" data-target="88">0%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest/30 rounded-full overflow-hidden">
+<div class="progress-bar-fill h-full bg-primary" data-width="88%" id="bar-4"></div>
+</div>
+</div>
+<!-- Metric Bar: Polish -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Polish</span>
+<span class="font-code-snippet text-code-snippet text-on-surface" data-target="96">0%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest/30 rounded-full overflow-hidden">
+<div class="progress-bar-fill h-full bg-primary" data-width="96%" id="bar-5"></div>
+</div>
+</div>
+</div>
+<!-- Divider -->
+<div class="w-full h-px bg-white/5"></div>
+<!-- Overall Score Section -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-widest">OVERALL SCORE</span>
+<p class="font-body-md text-body-md italic text-on-surface-variant opacity-60 mt-1">This interface is ready for production.</p>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-on-surface font-extrabold drop-shadow-[0_0_15px_rgba(221,183,255,0.4)]" id="overall-score">0.0</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="mt-stack-lg flex gap-4">
+<button onclick="window.location.href='screen1.html'" class="px-8 py-3 rounded-full border border-white/20 text-on-surface font-label-sm uppercase tracking-widest hover:bg-white/5 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+                Regenerate
+            </button>
+<button onclick="showExportToast()" class="px-8 py-3 rounded-full btn-gradient text-white font-label-sm uppercase tracking-widest flex items-center gap-2 shadow-lg">
+                Export UI Kit
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</main>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Genre Badge Logic
+            const genreBadge = document.getElementById('genre-badge');
+            const genre = localStorage.getItem('forgeGenre') || 'SCI-FI';
+            
+            const genreStyles = {
+                'fantasy': { color: '#c084fc', label: 'FANTASY' },
+                'sci-fi': { color: '#22d3ee', label: 'SCI-FI' },
+                'horror': { color: '#ef4444', label: 'HORROR' },
+                'action': { color: '#f97316', label: 'ACTION' },
+                'rpg': { color: '#34d399', label: 'RPG' },
+                'cozy': { color: '#fb923c', label: 'COZY' }
+            };
+
+            const activeStyle = genreStyles[genre.toLowerCase()] || genreStyles['sci-fi'];
+            genreBadge.innerText = activeStyle.label;
+            genreBadge.style.color = activeStyle.color;
+            genreBadge.style.borderColor = `${activeStyle.color}40`;
+            genreBadge.style.backgroundColor = `${activeStyle.color}10`;
+
+            // Animation Logic
+            const counters = document.querySelectorAll('[data-target]');
+            const overallScoreEl = document.getElementById('overall-score');
+            
+            // Initialization
+            counters.forEach(c => c.innerText = '0%');
+            overallScoreEl.innerText = '0.0';
+
+            const animationSequence = [
+                { id: 'bar-1', target: 91, delay: 200, duration: 1200 },
+                { id: 'bar-2', target: 87, delay: 350, duration: 1200 },
+                { id: 'bar-3', target: 94, delay: 500, duration: 1200 },
+                { id: 'bar-4', target: 88, delay: 650, duration: 1200 },
+                { id: 'bar-5', target: 96, delay: 800, duration: 1200 }
+            ];
+
+            // Trigger Sequences
+            animationSequence.forEach((item, index) => {
+                setTimeout(() => {
+                    const bar = document.getElementById(item.id);
+                    bar.style.width = `${item.target}%`;
+                    animateCounter(counters[index], item.target, item.duration);
+                }, item.delay);
+            });
+
+            // Final Overall Score Animation
+            setTimeout(() => {
+                animateOverallScore(91.2, 1500);
+            }, 1000);
+
+            function animateCounter(el, target, duration) {
+                let current = 0;
+                const startTime = performance.now();
+
+                function update(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easedProgress = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+                    
+                    current = Math.floor(easedProgress * target);
+                    el.innerText = `${current}%`;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(update);
+                    } else {
+                        el.innerText = `${target}%`;
+                    }
+                }
+                requestAnimationFrame(update);
+            }
+
+            function animateOverallScore(target, duration) {
+                let current = 0;
+                const startTime = performance.now();
+
+                function update(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easedProgress = 1 - Math.pow(1 - progress, 4); // easeOutQuart
+                    
+                    current = (easedProgress * target).toFixed(1);
+                    overallScoreEl.innerText = current;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(update);
+                    } else {
+                        overallScoreEl.innerText = target.toFixed(1);
+                    }
+                }
+                requestAnimationFrame(update);
+            }
+        });
+
+        // Background Parallax Effect
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            document.querySelector('.nebula').style.transform = `translate(${x}px, ${y}px)`;
+        });
+    </script>
+
+<div id="export-toast" style="display:none; position:fixed; bottom:32px; left:50%; transform:translateX(-50%); background:rgba(20,20,30,0.95); border:1px solid rgba(124,58,237,0.4); color:rgba(255,255,255,0.85); font-family:Inter,sans-serif; font-size:13px; padding:10px 24px; border-radius:999px; z-index:9999; pointer-events:none;">Export feature coming soon!</div>
+<script>
+function showExportToast() {
+    const t = document.getElementById('export-toast');
+    t.style.display = 'block';
+    t.style.opacity = '1';
+    setTimeout(() => { t.style.transition='opacity 0.5s'; t.style.opacity='0'; }, 1500);
+    setTimeout(() => { t.style.display='none'; t.style.opacity='1'; t.style.transition=''; }, 2100);
+}
+</script>
+</body></html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FORGE | OBSIDIAN_NEBULA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#ddb7ff",
+                        "on-secondary-fixed": "#001a42",
+                        "outline-variant": "#4d4354",
+                        "on-primary-container": "#400071",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "on-primary-fixed-variant": "#6900b3",
+                        "surface-container-highest": "#35343a",
+                        "primary-container": "#b76dff",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#1b1b20",
+                        "surface-container-high": "#2a292f",
+                        "surface-dim": "#131318",
+                        "surface-variant": "#35343a",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#4cd7f6",
+                        "outline": "#988d9f",
+                        "on-tertiary": "#003640",
+                        "primary-fixed-dim": "#ddb7ff",
+                        "on-secondary-fixed-variant": "#004395",
+                        "on-surface": "#e4e1e9",
+                        "on-background": "#e4e1e9",
+                        "on-secondary": "#002e6a",
+                        "on-secondary-container": "#e6ecff",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "surface-bright": "#39383e",
+                        "tertiary-fixed": "#acedff",
+                        "error-container": "#93000a",
+                        "inverse-surface": "#e4e1e9",
+                        "on-primary-fixed": "#2c0051",
+                        "on-tertiary-fixed": "#001f26",
+                        "on-primary": "#490080",
+                        "inverse-primary": "#842bd2",
+                        "inverse-on-surface": "#303036",
+                        "primary-fixed": "#f0dbff",
+                        "on-tertiary-container": "#002f38",
+                        "surface": "#0a0a0f",
+                        "on-surface-variant": "#cfc2d6",
+                        "background": "#0a0a0f",
+                        "secondary": "#adc6ff",
+                        "surface-container": "#1f1f25",
+                        "surface-container-lowest": "#0e0e13",
+                        "secondary-fixed": "#d8e2ff",
+                        "tertiary-container": "#009eb9",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "primary": "#ddb7ff",
+                        "secondary-container": "#0566d9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0a0a0f;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        .nebula-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vmax;
+            height: 100vmax;
+            background: radial-gradient(circle, rgba(132, 43, 210, 0.15) 0%, rgba(5, 102, 217, 0.1) 30%, rgba(10, 10, 15, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+        }
+
+        .frosted-glass {
+            background: rgba(31, 31, 37, 0.4);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .pill-active {
+            border-color: #ddb7ff;
+            color: #ddb7ff;
+            box-shadow: 0 0 15px rgba(221, 183, 255, 0.2);
+            background: rgba(221, 183, 255, 0.05);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: rgba(255, 255, 255, 0.1);
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #ddb7ff;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(221, 183, 255, 0.5);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #6900b3 0%, #490080 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            box-shadow: 0 0 25px rgba(132, 43, 210, 0.4);
+            transform: translateY(-1px);
+        }
+
+        @keyframes float-up-down {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-float {
+            animation: float-up-down 3s ease-in-out infinite;
+        }
+
+        .animate-fade-in-up {
+            animation: fade-in-up 0.6s ease-out forwards;
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: rgba(221, 183, 255, 0.1);
+            border: 1px solid rgba(221, 183, 255, 0.2);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: #e4e1e9;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: 20px;
+            width: 10px;
+            height: 10px;
+            background: inherit;
+            border-right: 1px solid rgba(221, 183, 255, 0.2);
+            border-bottom: 1px solid rgba(221, 183, 255, 0.2);
+            transform: rotate(45deg);
+        }
+
+        :root {
+            --mascot-glow: #a855f7;
+        }
+
+        .mascot-glow-sphere {
+            stop-color: var(--mascot-glow);
+            transition: stop-color 0.4s ease;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex items-center justify-center p-6 md:p-12 relative overflow-hidden"><div class="nebula-glow"></div><div class="absolute inset-0 overflow-hidden pointer-events-none" id="particle-container"></div><main class="relative z-10 w-full max-w-xl mx-auto"><div class="frosted-glass rounded-3xl p-8 md:p-12 shadow-2xl relative"><div class="flex flex-col items-center text-center mb-10"><h1 class="text-4xl md:text-5xl font-bold tracking-widest text-white mt-6 uppercase">FORGE</h1></div><div class="space-y-8"><div class="space-y-3"><label class="text-[10px] font-bold text-outline uppercase tracking-widest ml-1">Project Name</label><input class="w-full bg-surface-container-low border border-white/5 rounded-xl px-6 py-4 text-primary focus:border-primary/50 focus:ring-0 outline-none transition-all placeholder:text-outline/30" id="project-name-input" placeholder="E.g. Project Orion" type="text"/></div><div class="space-y-3"><label class="text-[10px] font-bold text-outline uppercase tracking-widest ml-1">Establish Genre</label><div class="grid grid-cols-2 md:grid-cols-3 gap-3"><button class="genre-pill py-3 px-4 border border-white/10 rounded-xl text-xs font-medium transition-all hover:bg-white/5" data-genre="Fantasy" onclick="toggleActive(this)" onmouseover="setMascotColor('gold')">Fantasy</button><button class="genre-pill py-3 px-4 border border-white/10 rounded-xl text-xs font-medium transition-all hover:bg-white/5 pill-active" data-genre="Sci-Fi" onclick="toggleActive(this)" onmouseover="setMascotColor('electricblue')">Sci-Fi</button><button class="genre-pill py-3 px-4 border border-white/10 rounded-xl text-xs font-medium transition-all hover:bg-white/5" data-genre="Horror" onclick="toggleActive(this)" onmouseover="setMascotColor('red')">Horror</button><button class="genre-pill py-3 px-4 border border-white/10 rounded-xl text-xs font-medium transition-all hover:bg-white/5" data-genre="Action" onclick="toggleActive(this)" onmouseover="setMascotColor('orange')">Action</button><button class="genre-pill py-3 px-4 border border-white/10 rounded-xl text-xs font-medium transition-all hover:bg-white/5" data-genre="RPG" onclick="toggleActive(this)" onmouseover="setMascotColor('green')">RPG</button><button class="genre-pill py-3 px-4 border border-white/10 rounded-xl text-xs font-medium transition-all hover:bg-white/5" data-genre="Cozy" onclick="toggleActive(this)" onmouseover="setMascotColor('pink')">Cozy</button></div></div><div class="space-y-6"><div class="space-y-3"><div class="flex justify-between text-[10px] font-bold text-outline uppercase tracking-[0.15em] px-1"><span class="">Dark Mood</span><span class="">Light Mood</span></div><div class="relative pt-1"><input class="w-full" max="100" min="0" type="range" value="35"/></div></div><div class="space-y-3"><div class="flex justify-between text-[10px] font-bold text-outline uppercase tracking-[0.15em] px-1"><span class="">Slow Pace</span><span class="">Intense Pace</span></div><div class="relative pt-1"><input class="w-full" max="100" min="0" type="range" value="65"/></div></div></div><div class="pt-4"><button class="btn-gradient w-full py-5 rounded-2xl text-white font-bold text-lg tracking-wide flex items-center justify-center gap-3" id="generate-btn"><span class="">Generate Interface</span></button><p class="text-center mt-6 text-outline/40 text-[10px] font-mono tracking-widest animate-pulse uppercase">System ready for input_</p></div></div><div class="absolute -bottom-4 -right-4 flex flex-col items-end pointer-events-none"></div></div></main><script>
+    const container = document.getElementById('particle-container');
+    const particleCount = 40;
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 3 + 1;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100 + 100}%`;
+        const duration = 15 + Math.random() * 15;
+        const delay = Math.random() * 20;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `-${delay}s`;
+        container.appendChild(particle);
+    }
+
+    function toggleActive(btn) {
+        document.querySelectorAll('.genre-pill').forEach(p => p.classList.remove('pill-active'));
+        btn.classList.add('pill-active');
+        const genreName = btn.getAttribute('data-genre').toLowerCase();
+        localStorage.setItem('forgeGenre', genreName);
+    }
+
+    const generateBtn = document.getElementById('generate-btn');
+    generateBtn.addEventListener('click', () => {
+        const activePill = document.querySelector('.genre-pill.pill-active');
+        let selectedGenre = activePill ? activePill.getAttribute('data-genre').toLowerCase() : 'fantasy';
+        localStorage.setItem('forgeGenre', selectedGenre);
+        window.location.href = 'screen2.html';
+    });
+
+    const colors = {
+        gold: '#FFD700',
+        electricblue: '#7DF9FF',
+        red: '#FF3131',
+        orange: '#FF5F1F',
+        green: '#39FF14',
+        pink: '#FF69B4',
+        default: '#a855f7'
+    };
+
+    function setMascotColor(colorKey) {
+        const colorCode = colors[colorKey] || colors.default;
+        const mascotGlow = document.querySelector('.mascot-glow-sphere stop');
+        const mascotCore = document.querySelector('.mascot-core');
+        const mascotEyes = document.querySelectorAll('.mascot-eye');
+        const mascotMouth = document.querySelector('.mascot-mouth');
+        if (mascotGlow) mascotGlow.setAttribute('stop-color', colorCode);
+        if (mascotCore) mascotCore.setAttribute('stroke', colorCode);
+        if (mascotEyes) mascotEyes.forEach(eye => eye.setAttribute('fill', colorCode));
+        if (mascotMouth) mascotMouth.setAttribute('stroke', colorCode);
+    }
+</script></body></html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>ORION_SYSTEM | FORGE_BOOT</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght@100..700&amp;display=swap" rel="stylesheet">
+<style>
+        :root {
+            --primary-glow: rgba(124, 58, 237, 0.8);
+            --cursor-color: #7c3aed;
+        }
+        body {
+            background-color: #0a0a0f;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: float 20s linear infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); }
+            100% { transform: translateY(-100vh) translateX(20px); }
+        }
+        
+        /* Star Field Twinkle */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1.0; }
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Nebula Drift Animation */
+        @keyframes nebulaDrift {
+            from { transform: translateX(-20px); }
+            to { transform: translateX(20px); }
+        }
+        .nebula {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            filter: blur(40px);
+            z-index: 0;
+        }
+        .nebula-1 {
+            background: radial-gradient(ellipse 500px 300px at 15% 25%, rgba(88,28,220,0.12) 0%, transparent 70%);
+            animation: nebulaDrift 8s ease-in-out infinite alternate;
+        }
+        .nebula-2 {
+            background: radial-gradient(ellipse 600px 350px at 85% 75%, rgba(124,58,237,0.10) 0%, transparent 70%);
+            animation: nebulaDrift 8s ease-in-out infinite alternate-reverse;
+        }
+        .nebula-3 {
+            background: radial-gradient(ellipse 400px 250px at 70% 40%, rgba(20,184,166,0.06) 0%, transparent 70%);
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: var(--cursor-color);
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .forge-title {
+            text-shadow: 0 0 40px var(--primary-glow);
+            opacity: 0;
+            transform: translateY(20px) scale(0.92);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .forge-title.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1.0);
+        }
+        .progress-container {
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #490080, #7c3aed, #ddb7ff);
+            transition: width 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .line-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            opacity: 0;
+            transition: color 0.3s ease;
+        }
+        .line-item.active { opacity: 1; }
+        .line-item.completed { color: rgba(255, 255, 255, 0.5); font-weight: 400; }
+        .line-item.typing { color: white; font-weight: 700; }
+
+        /* SCANLINE OVERLAY */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+            animation: scanlineMove 0.1s linear infinite;
+        }
+        @keyframes scanlineMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(4px); }
+        }
+
+        /* PURPLE RADIAL GLOW */
+        .radial-glow {
+            position: absolute;
+            width: 600px;
+            height: 400px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(ellipse 600px 400px at center, rgba(124,58,237,0.15) 0%, transparent 70%);
+            z-index: 2;
+            animation: pulseGlow 2s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            from { opacity: 0.6; }
+            to { opacity: 1.0; }
+        }
+
+        /* GLITCH EFFECTS */
+        .glitch-flash {
+            position: fixed;
+            inset: 0;
+            background: rgba(124,58,237,0.15);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .glitch-flash.active {
+            animation: flashAnim 80ms forwards;
+        }
+        @keyframes flashAnim {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .terminal-glitch {
+            animation: shiftAnim 60ms forwards;
+        }
+        @keyframes shiftAnim {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* FROSTED GLASS CARD */
+        .frosted-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 32px 40px;
+            width: 460px;
+            box-shadow: 0 8px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(124, 58, 237, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+        .card-accent-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.8), transparent);
+            border-radius: 16px 16px 0 0;
+            z-index: 10;
+        }
+        .card-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(124, 58, 237, 0.6);
+            border-radius: 50%;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "on-tertiary-fixed-variant": "#004e5c",
+                "outline": "#988d9f",
+                "on-surface-variant": "#cfc2d6",
+                "on-secondary-container": "#e6ecff",
+                "on-primary-fixed-variant": "#6900b3",
+                "surface-container-low": "#1b1b20",
+                "surface-container": "#1f1f25",
+                "on-secondary-fixed": "#001a42",
+                "error-container": "#93000a",
+                "primary-container": "#b76dff",
+                "surface-bright": "#39383e",
+                "surface-container-high": "#2a292f",
+                "on-primary": "#490080",
+                "primary": "#ddb7ff",
+                "secondary-container": "#0566d9",
+                "background": "#131318",
+                "primary-fixed": "#f0dbff",
+                "on-surface": "#e4e1e9",
+                "on-primary-fixed": "#2c0051",
+                "primary-fixed-dim": "#ddb7ff",
+                "inverse-on-surface": "#303036",
+                "tertiary-fixed-dim": "#4cd7f6",
+                "on-tertiary-fixed": "#001f26",
+                "secondary-fixed": "#d8e2ff",
+                "secondary-fixed-dim": "#adc6ff",
+                "on-tertiary-container": "#002f38",
+                "tertiary-container": "#009eb9",
+                "on-primary-container": "#400071",
+                "surface-variant": "#35343a",
+                "on-error": "#690005",
+                "surface-dim": "#131318",
+                "surface": "#131318",
+                "outline-variant": "#4d4354",
+                "on-secondary-fixed-variant": "#004395",
+                "error": "#ffb4ab",
+                "on-secondary": "#002e6a",
+                "surface-tint": "#ddb7ff",
+                "secondary": "#adc6ff",
+                "on-tertiary": "#003640",
+                "on-error-container": "#ffdad6",
+                "tertiary-fixed": "#acedff",
+                "surface-container-highest": "#35343a",
+                "surface-container-lowest": "#0e0e13",
+                "on-background": "#e4e1e9",
+                "inverse-surface": "#e4e1e9",
+                "inverse-primary": "#842bd2",
+                "tertiary": "#4cd7f6"
+              },
+              "fontFamily": {
+                "label-sm": ["JetBrains Mono"],
+                "headline-md": ["Inter"],
+                "display-lg": ["Inter"],
+                "body-md": ["Inter"],
+                "body-lg": ["Inter"],
+                "code-snippet": ["JetBrains Mono"]
+              },
+              "spacing": {
+                "stack-sm": "8px",
+                "stack-md": "16px",
+                "margin-desktop": "48px",
+                "gutter": "24px",
+                "stack-lg": "32px",
+                "margin-mobile": "16px",
+                "container-max": "1280px",
+                "unit": "4px"
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- Nebula Clouds -->
+<div class="nebula nebula-1"></div>
+<div class="nebula nebula-2"></div>
+<div class="nebula nebula-3"></div>
+<!-- Scanline Overlay -->
+<div class="scanlines" style="opacity: 0.03; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);"></div>
+<!-- Background Particles -->
+<div class="fixed inset-0 z-[1]" id="particle-container"><div class="particle" style="width: 2.10105px; height: 2.10105px; left: 33.4295%; top: 80.2808%; animation-duration: 14.5224s; animation-delay: 1.9098s;"></div><div class="particle" style="width: 2.80959px; height: 2.80959px; left: 87.5099%; top: 24.2688%; animation-duration: 19.5423s; animation-delay: 0.966171s;"></div><div class="particle" style="width: 1.1525px; height: 1.1525px; left: 49.0962%; top: 25.1625%; animation-duration: 15.4759s; animation-delay: 3.16945s;"></div><div class="particle" style="width: 1.14984px; height: 1.14984px; left: 62.0204%; top: 85.5319%; animation-duration: 12.8244s; animation-delay: 0.130594s;"></div><div class="particle" style="width: 1.70648px; height: 1.70648px; left: 28.8619%; top: 22.3249%; animation-duration: 17.8765s; animation-delay: 2.18291s;"></div><div class="particle" style="width: 2.34004px; height: 2.34004px; left: 30.2457%; top: 50.9719%; animation-duration: 18.9046s; animation-delay: 4.44152s;"></div><div class="particle" style="width: 2.70559px; height: 2.70559px; left: 10.1207%; top: 59.627%; animation-duration: 15.1922s; animation-delay: 3.3407s;"></div><div class="particle" style="width: 1.89151px; height: 1.89151px; left: 26.835%; top: 3.97488%; animation-duration: 17.7632s; animation-delay: 4.87558s;"></div><div class="particle" style="width: 2.12218px; height: 2.12218px; left: 18.8737%; top: 66.1942%; animation-duration: 14.226s; animation-delay: 2.0443s;"></div><div class="particle" style="width: 2.762px; height: 2.762px; left: 46.3711%; top: 52.2912%; animation-duration: 12.2703s; animation-delay: 2.10119s;"></div><div class="particle" style="width: 1.4727px; height: 1.4727px; left: 46.7305%; top: 66.1085%; animation-duration: 11.7296s; animation-delay: 2.81513s;"></div><div class="particle" style="width: 2.53169px; height: 2.53169px; left: 46.3346%; top: 38.7668%; animation-duration: 18.0477s; animation-delay: 4.50975s;"></div><div class="particle" style="width: 1.56841px; height: 1.56841px; left: 47.5842%; top: 27.6837%; animation-duration: 15.1424s; animation-delay: 3.28837s;"></div><div class="particle" style="width: 1.69469px; height: 1.69469px; left: 88.7226%; top: 56.9524%; animation-duration: 17.6471s; animation-delay: 2.72527s;"></div><div class="particle" style="width: 2.78172px; height: 2.78172px; left: 64.8531%; top: 92.4407%; animation-duration: 18.3949s; animation-delay: 4.728s;"></div><div class="particle" style="width: 1.37208px; height: 1.37208px; left: 71.2612%; top: 89.662%; animation-duration: 13.0793s; animation-delay: 0.0826847s;"></div><div class="particle" style="width: 1.68959px; height: 1.68959px; left: 93.6232%; top: 25.7861%; animation-duration: 13.2966s; animation-delay: 4.76164s;"></div><div class="particle" style="width: 2.93282px; height: 2.93282px; left: 79.496%; top: 9.66279%; animation-duration: 17.0409s; animation-delay: 4.91094s;"></div><div class="particle" style="width: 1.9227px; height: 1.9227px; left: 72.9701%; top: 32.8904%; animation-duration: 11.2589s; animation-delay: 3.75602s;"></div><div class="particle" style="width: 1.79195px; height: 1.79195px; left: 54.874%; top: 91.7699%; animation-duration: 13.1047s; animation-delay: 4.17784s;"></div><div class="particle" style="width: 2.48779px; height: 2.48779px; left: 52.2957%; top: 41.1149%; animation-duration: 18.3909s; animation-delay: 4.31653s;"></div><div class="particle" style="width: 2.00839px; height: 2.00839px; left: 56.0835%; top: 82.6633%; animation-duration: 19.1751s; animation-delay: 4.49943s;"></div><div class="particle" style="width: 1.01843px; height: 1.01843px; left: 76.717%; top: 88.0907%; animation-duration: 17.0868s; animation-delay: 1.82203s;"></div><div class="particle" style="width: 1.46059px; height: 1.46059px; left: 43.0849%; top: 50.5294%; animation-duration: 11.2114s; animation-delay: 4.76232s;"></div><div class="particle" style="width: 2.3856px; height: 2.3856px; left: 47.3109%; top: 79.0714%; animation-duration: 10.7621s; animation-delay: 4.45739s;"></div><div class="particle" style="width: 1.18212px; height: 1.18212px; left: 27.9101%; top: 8.68291%; animation-duration: 19.0549s; animation-delay: 0.362422s;"></div><div class="particle" style="width: 2.37639px; height: 2.37639px; left: 9.67683%; top: 35.9764%; animation-duration: 11.3375s; animation-delay: 3.86661s;"></div><div class="particle" style="width: 2.02389px; height: 2.02389px; left: 17.3396%; top: 83.7235%; animation-duration: 15.9392s; animation-delay: 3.4076s;"></div><div class="particle" style="width: 2.29104px; height: 2.29104px; left: 70.0477%; top: 33.8816%; animation-duration: 13.2358s; animation-delay: 4.69514s;"></div><div class="particle" style="width: 1.71633px; height: 1.71633px; left: 10.8236%; top: 71.9964%; animation-duration: 18.7601s; animation-delay: 2.64787s;"></div><div class="particle" style="width: 2.63788px; height: 2.63788px; left: 63.2419%; top: 31.5345%; animation-duration: 12.4017s; animation-delay: 1.87415s;"></div><div class="particle" style="width: 2.89567px; height: 2.89567px; left: 90.7001%; top: 14.6223%; animation-duration: 13.3098s; animation-delay: 4.44991s;"></div><div class="particle" style="width: 1.86552px; height: 1.86552px; left: 73.322%; top: 64.2324%; animation-duration: 10.7302s; animation-delay: 1.65166s;"></div><div class="particle" style="width: 1.6019px; height: 1.6019px; left: 63.8204%; top: 97.3963%; animation-duration: 12.6623s; animation-delay: 3.48558s;"></div><div class="particle" style="width: 2.96601px; height: 2.96601px; left: 48.2343%; top: 52.8562%; animation-duration: 17.0423s; animation-delay: 2.73254s;"></div><div class="particle" style="width: 2.5273px; height: 2.5273px; left: 54.4332%; top: 77.414%; animation-duration: 11.1643s; animation-delay: 0.35255s;"></div><div class="particle" style="width: 2.75638px; height: 2.75638px; left: 57.0927%; top: 66.3636%; animation-duration: 14.2581s; animation-delay: 3.11943s;"></div><div class="particle" style="width: 1.29512px; height: 1.29512px; left: 14.1248%; top: 32.4751%; animation-duration: 13.2363s; animation-delay: 0.738767s;"></div><div class="particle" style="width: 1.98271px; height: 1.98271px; left: 79.8013%; top: 84.6168%; animation-duration: 13.3823s; animation-delay: 2.16238s;"></div><div class="particle" style="width: 2.77143px; height: 2.77143px; left: 19.157%; top: 10.4752%; animation-duration: 19.4686s; animation-delay: 0.0481826s;"></div><div class="particle" style="width: 1.21355px; height: 1.21355px; left: 20.1336%; top: 50.3218%; animation-duration: 14.0747s; animation-delay: 3.8131s;"></div><div class="particle" style="width: 1.46906px; height: 1.46906px; left: 68.373%; top: 94.6885%; animation-duration: 10.2184s; animation-delay: 2.95034s;"></div><div class="particle" style="width: 2.05391px; height: 2.05391px; left: 96.8955%; top: 32.9127%; animation-duration: 13.3221s; animation-delay: 2.89949s;"></div><div class="particle" style="width: 2.62948px; height: 2.62948px; left: 59.7729%; top: 34.1521%; animation-duration: 16.9282s; animation-delay: 0.81354s;"></div><div class="particle" style="width: 2.71135px; height: 2.71135px; left: 90.8848%; top: 87.0433%; animation-duration: 19.527s; animation-delay: 1.32582s;"></div><div class="particle" style="width: 2.85129px; height: 2.85129px; left: 30.9864%; top: 75.2623%; animation-duration: 13.5197s; animation-delay: 3.41864s;"></div><div class="particle" style="width: 1.79353px; height: 1.79353px; left: 38.4101%; top: 59.5729%; animation-duration: 14.2783s; animation-delay: 1.05879s;"></div><div class="particle" style="width: 2.33806px; height: 2.33806px; left: 68.9285%; top: 20.2767%; animation-duration: 19.0456s; animation-delay: 2.75617s;"></div><div class="particle" style="width: 1.2788px; height: 1.2788px; left: 28.8979%; top: 19.8244%; animation-duration: 11.8727s; animation-delay: 3.55826s;"></div><div class="particle" style="width: 1.90147px; height: 1.90147px; left: 63.3%; top: 88.6807%; animation-duration: 18.1972s; animation-delay: 1.69117s;"></div><div class="particle" style="width: 1.27676px; height: 1.27676px; left: 11.4756%; top: 43.0827%; animation-duration: 15.4805s; animation-delay: 3.81689s;"></div><div class="particle" style="width: 1.27163px; height: 1.27163px; left: 34.4987%; top: 28.9283%; animation-duration: 14.2422s; animation-delay: 2.22254s;"></div><div class="particle" style="width: 2.68406px; height: 2.68406px; left: 15.0811%; top: 6.05435%; animation-duration: 10.507s; animation-delay: 3.74665s;"></div><div class="particle" style="width: 2.3733px; height: 2.3733px; left: 64.4625%; top: 45.204%; animation-duration: 17.4622s; animation-delay: 0.734504s;"></div><div class="particle" style="width: 2.21689px; height: 2.21689px; left: 48.4841%; top: 56.716%; animation-duration: 16.752s; animation-delay: 0.549709s;"></div><div class="particle" style="width: 1.75693px; height: 1.75693px; left: 51.2496%; top: 45.0468%; animation-duration: 11.2617s; animation-delay: 3.81783s;"></div><div class="particle" style="width: 2.00121px; height: 2.00121px; left: 60.0283%; top: 43.7225%; animation-duration: 12.7358s; animation-delay: 2.04535s;"></div><div class="particle" style="width: 2.43811px; height: 2.43811px; left: 76.9083%; top: 1.21873%; animation-duration: 12.2342s; animation-delay: 4.5103s;"></div><div class="particle" style="width: 1.52534px; height: 1.52534px; left: 77.931%; top: 8.04393%; animation-duration: 12.5185s; animation-delay: 0.427741s;"></div><div class="particle" style="width: 1.15341px; height: 1.15341px; left: 43.0232%; top: 38.6812%; animation-duration: 13.5285s; animation-delay: 1.5871s;"></div></div>
+<!-- Star Field -->
+<div class="fixed inset-0 z-0" id="star-field"><div class="star" style="width: 1.75905px; height: 1.75905px; left: 11.2358%; top: 84.3608%; opacity: 0.65; animation: 3.5s ease-in-out 2.18s infinite normal none running twinkle;"></div><div class="star" style="width: 1.14356px; height: 1.14356px; left: 7.98829%; top: 17.0716%; opacity: 0.57; animation: 3.56s ease-in-out 1.54s infinite normal none running twinkle;"></div><div class="star" style="width: 1.68087px; height: 1.68087px; left: 76.1972%; top: 66.8821%; opacity: 0.66; animation: 3.92s ease-in-out 0.86s infinite normal none running twinkle;"></div><div class="star" style="width: 1.83359px; height: 1.83359px; left: 10.2674%; top: 20.7552%; opacity: 0.65; animation: 2.06s ease-in-out 1s infinite normal none running twinkle;"></div><div class="star" style="width: 1.70143px; height: 1.70143px; left: 65.8845%; top: 33.7255%; opacity: 0.64; animation: 3.76s ease-in-out 2.33s infinite normal none running twinkle;"></div><div class="star" style="width: 1.7287px; height: 1.7287px; left: 64.2378%; top: 86.7955%; opacity: 0.34; animation: 2.21s ease-in-out 2.16s infinite normal none running twinkle;"></div><div class="star" style="width: 1.92084px; height: 1.92084px; left: 26.0059%; top: 95.1337%; opacity: 0.43; animation: 3.65s ease-in-out 1.75s infinite normal none running twinkle;"></div><div class="star" style="width: 1.76933px; height: 1.76933px; left: 22.0608%; top: 51.8613%; opacity: 0.67; animation: 3.25s ease-in-out 2.02s infinite normal none running twinkle;"></div><div class="star" style="width: 1.77226px; height: 1.77226px; left: 99.8736%; top: 89.9271%; opacity: 0.5; animation: 2s ease-in-out 3.23s infinite normal none running twinkle;"></div><div class="star" style="width: 1.70243px; height: 1.70243px; left: 42.5171%; top: 15.2603%; opacity: 0.56; animation: 2.19s ease-in-out 3.64s infinite normal none running twinkle;"></div><div class="star" style="width: 1.57946px; height: 1.57946px; left: 16.4883%; top: 39.1772%; opacity: 0.4; animation: 3.02s ease-in-out 3.55s infinite normal none running twinkle;"></div><div class="star" style="width: 1.47597px; height: 1.47597px; left: 63.6124%; top: 38.4522%; opacity: 0.58; animation: 2.4s ease-in-out 2.91s infinite normal none running twinkle;"></div><div class="star" style="width: 1.08227px; height: 1.08227px; left: 25.7446%; top: 9.16364%; opacity: 0.44; animation: 3.66s ease-in-out 1.67s infinite normal none running twinkle;"></div><div class="star" style="width: 1.58503px; height: 1.58503px; left: 76.2768%; top: 16.4986%; opacity: 0.54; animation: 2.18s ease-in-out 2.98s infinite normal none running twinkle;"></div><div class="star" style="width: 1.96874px; height: 1.96874px; left: 13.8686%; top: 72.6571%; opacity: 0.3; animation: 3.32s ease-in-out 2.48s infinite normal none running twinkle;"></div><div class="star" style="width: 1.37069px; height: 1.37069px; left: 39.8197%; top: 40.7033%; opacity: 0.38; animation: 2.66s ease-in-out 2.53s infinite normal none running twinkle;"></div><div class="star" style="width: 1.61058px; height: 1.61058px; left: 41.18%; top: 85.8107%; opacity: 0.54; animation: 2.72s ease-in-out 3.11s infinite normal none running twinkle;"></div><div class="star" style="width: 1.98184px; height: 1.98184px; left: 78.5236%; top: 38.9253%; opacity: 0.67; animation: 2.09s ease-in-out 3.1s infinite normal none running twinkle;"></div><div class="star" style="width: 1.20806px; height: 1.20806px; left: 22.6888%; top: 6.40005%; opacity: 0.31; animation: 3.83s ease-in-out 1.63s infinite normal none running twinkle;"></div><div class="star" style="width: 1.29753px; height: 1.29753px; left: 3.50241%; top: 73.0094%; opacity: 0.59; animation: 2.01s ease-in-out 3.51s infinite normal none running twinkle;"></div><div class="star" style="width: 1.06038px; height: 1.06038px; left: 72.5799%; top: 44.2473%; opacity: 0.37; animation: 2.7s ease-in-out 0.45s infinite normal none running twinkle;"></div><div class="star" style="width: 1.69124px; height: 1.69124px; left: 25.0886%; top: 42.8146%; opacity: 0.57; animation: 2.48s ease-in-out 3.91s infinite normal none running twinkle;"></div><div class="star" style="width: 1.88782px; height: 1.88782px; left: 42.459%; top: 44.3932%; opacity: 0.62; animation: 3.43s ease-in-out 0.35s infinite normal none running twinkle;"></div><div class="star" style="width: 1.47153px; height: 1.47153px; left: 80.9621%; top: 94.2726%; opacity: 0.72; animation: 3.54s ease-in-out 1.9s infinite normal none running twinkle;"></div><div class="star" style="width: 1.53686px; height: 1.53686px; left: 62.0303%; top: 75.4252%; opacity: 0.67; animation: 2.13s ease-in-out 3.56s infinite normal none running twinkle;"></div><div class="star" style="width: 1.21682px; height: 1.21682px; left: 61.725%; top: 22.6353%; opacity: 0.41; animation: 3.21s ease-in-out 3.08s infinite normal none running twinkle;"></div><div class="star" style="width: 1.55732px; height: 1.55732px; left: 41.0675%; top: 21.2922%; opacity: 0.78; animation: 3.38s ease-in-out 1.83s infinite normal none running twinkle;"></div><div class="star" style="width: 1.66837px; height: 1.66837px; left: 60.4561%; top: 71.8145%; opacity: 0.33; animation: 3.49s ease-in-out 2.54s infinite normal none running twinkle;"></div><div class="star" style="width: 1.60069px; height: 1.60069px; left: 72.8395%; top: 8.24022%; opacity: 0.73; animation: 3.73s ease-in-out 2.25s infinite normal none running twinkle;"></div><div class="star" style="width: 1.20496px; height: 1.20496px; left: 46.1206%; top: 43.3068%; opacity: 0.33; animation: 2.46s ease-in-out 1.3s infinite normal none running twinkle;"></div><div class="star" style="width: 1.40405px; height: 1.40405px; left: 14.0446%; top: 24.3939%; opacity: 0.68; animation: 3.21s ease-in-out 3.38s infinite normal none running twinkle;"></div><div class="star" style="width: 1.30393px; height: 1.30393px; left: 69.9856%; top: 73.2795%; opacity: 0.38; animation: 3.75s ease-in-out 1.19s infinite normal none running twinkle;"></div><div class="star" style="width: 1.78001px; height: 1.78001px; left: 9.27743%; top: 98.1939%; opacity: 0.38; animation: 3.93s ease-in-out 0.3s infinite normal none running twinkle;"></div><div class="star" style="width: 1.85342px; height: 1.85342px; left: 53.8909%; top: 50.5139%; opacity: 0.38; animation: 2.35s ease-in-out 3.84s infinite normal none running twinkle;"></div><div class="star" style="width: 1.91928px; height: 1.91928px; left: 34.0297%; top: 13.3657%; opacity: 0.74; animation: 2.72s ease-in-out 2.72s infinite normal none running twinkle;"></div><div class="star" style="width: 1.72277px; height: 1.72277px; left: 62.39%; top: 10.8894%; opacity: 0.44; animation: 2.29s ease-in-out 3.06s infinite normal none running twinkle;"></div><div class="star" style="width: 1.25738px; height: 1.25738px; left: 21.6229%; top: 89.5707%; opacity: 0.62; animation: 3.26s ease-in-out 2.02s infinite normal none running twinkle;"></div><div class="star" style="width: 1.08867px; height: 1.08867px; left: 36.2722%; top: 35.8803%; opacity: 0.57; animation: 2.32s ease-in-out 3.61s infinite normal none running twinkle;"></div><div class="star" style="width: 1.1534px; height: 1.1534px; left: 81.0648%; top: 58.013%; opacity: 0.33; animation: 3.47s ease-in-out 2.59s infinite normal none running twinkle;"></div><div class="star" style="width: 1.67167px; height: 1.67167px; left: 65.5034%; top: 36.8157%; opacity: 0.71; animation: 3.53s ease-in-out 0.8s infinite normal none running twinkle;"></div><div class="star" style="width: 1.886px; height: 1.886px; left: 92.8706%; top: 94.23%; opacity: 0.62; animation: 3.99s ease-in-out 1.41s infinite normal none running twinkle;"></div><div class="star" style="width: 1.65347px; height: 1.65347px; left: 56.0487%; top: 76.0292%; opacity: 0.48; animation: 2.82s ease-in-out 2.29s infinite normal none running twinkle;"></div><div class="star" style="width: 1.74647px; height: 1.74647px; left: 88.1747%; top: 85.3955%; opacity: 0.44; animation: 2.78s ease-in-out 1.17s infinite normal none running twinkle;"></div><div class="star" style="width: 1.48865px; height: 1.48865px; left: 46.8713%; top: 99.9443%; opacity: 0.39; animation: 2.66s ease-in-out 0.14s infinite normal none running twinkle;"></div><div class="star" style="width: 1.64552px; height: 1.64552px; left: 8.54204%; top: 66.8613%; opacity: 0.55; animation: 3.72s ease-in-out 2.28s infinite normal none running twinkle;"></div><div class="star" style="width: 1.72545px; height: 1.72545px; left: 1.08355%; top: 90.1809%; opacity: 0.71; animation: 3.83s ease-in-out 0.74s infinite normal none running twinkle;"></div><div class="star" style="width: 1.46812px; height: 1.46812px; left: 73.1729%; top: 30.2365%; opacity: 0.49; animation: 3.91s ease-in-out 0.35s infinite normal none running twinkle;"></div><div class="star" style="width: 1.57478px; height: 1.57478px; left: 0.212643%; top: 7.76643%; opacity: 0.57; animation: 2.42s ease-in-out 3.28s infinite normal none running twinkle;"></div><div class="star" style="width: 1.71224px; height: 1.71224px; left: 83.0564%; top: 34.9116%; opacity: 0.58; animation: 2.43s ease-in-out 2.87s infinite normal none running twinkle;"></div><div class="star" style="width: 1.21222px; height: 1.21222px; left: 96.7945%; top: 57.8563%; opacity: 0.61; animation: 2.84s ease-in-out 3.42s infinite normal none running twinkle;"></div><div class="star" style="width: 1.87917px; height: 1.87917px; left: 70.3801%; top: 61.2981%; opacity: 0.43; animation: 3.12s ease-in-out 2.81s infinite normal none running twinkle;"></div><div class="star" style="width: 1.25899px; height: 1.25899px; left: 56.0636%; top: 30.9311%; opacity: 0.7; animation: 2.53s ease-in-out 2.86s infinite normal none running twinkle;"></div><div class="star" style="width: 1.0712px; height: 1.0712px; left: 24.4734%; top: 33.952%; opacity: 0.54; animation: 3.34s ease-in-out 0.78s infinite normal none running twinkle;"></div><div class="star" style="width: 1.78621px; height: 1.78621px; left: 44.0573%; top: 25.7881%; opacity: 0.63; animation: 3.92s ease-in-out 2.65s infinite normal none running twinkle;"></div><div class="star" style="width: 1.95193px; height: 1.95193px; left: 88.1676%; top: 61.136%; opacity: 0.79; animation: 3.38s ease-in-out 3.93s infinite normal none running twinkle;"></div><div class="star" style="width: 1.3954px; height: 1.3954px; left: 18.7306%; top: 71.0172%; opacity: 0.45; animation: 2.74s ease-in-out 2.27s infinite normal none running twinkle;"></div><div class="star" style="width: 1.46976px; height: 1.46976px; left: 67.8651%; top: 50.5636%; opacity: 0.78; animation: 3.68s ease-in-out 3.51s infinite normal none running twinkle;"></div><div class="star" style="width: 1.20408px; height: 1.20408px; left: 50.055%; top: 25.1044%; opacity: 0.39; animation: 3.43s ease-in-out 2.59s infinite normal none running twinkle;"></div><div class="star" style="width: 1.01876px; height: 1.01876px; left: 57.7905%; top: 67.6564%; opacity: 0.42; animation: 2.76s ease-in-out 2.52s infinite normal none running twinkle;"></div><div class="star" style="width: 1.85403px; height: 1.85403px; left: 86.4949%; top: 37.5884%; opacity: 0.64; animation: 2.77s ease-in-out 3.75s infinite normal none running twinkle;"></div><div class="star" style="width: 1.14974px; height: 1.14974px; left: 83.7665%; top: 77.9914%; opacity: 0.31; animation: 3.54s ease-in-out 2.91s infinite normal none running twinkle;"></div><div class="star" style="width: 1.9806px; height: 1.9806px; left: 41.9095%; top: 36.6029%; opacity: 0.58; animation: 2.75s ease-in-out 2.55s infinite normal none running twinkle;"></div><div class="star" style="width: 1.04631px; height: 1.04631px; left: 16.1518%; top: 87.4223%; opacity: 0.72; animation: 3.76s ease-in-out 0.35s infinite normal none running twinkle;"></div><div class="star" style="width: 1.37998px; height: 1.37998px; left: 55.6437%; top: 48.995%; opacity: 0.69; animation: 3.57s ease-in-out 2.87s infinite normal none running twinkle;"></div><div class="star" style="width: 1.10808px; height: 1.10808px; left: 0.455905%; top: 74.1834%; opacity: 0.4; animation: 2.71s ease-in-out 0.02s infinite normal none running twinkle;"></div><div class="star" style="width: 1.50094px; height: 1.50094px; left: 5.68192%; top: 60.6953%; opacity: 0.32; animation: 2.39s ease-in-out 1.61s infinite normal none running twinkle;"></div><div class="star" style="width: 1.79565px; height: 1.79565px; left: 36.615%; top: 24.0712%; opacity: 0.46; animation: 2.02s ease-in-out 0.73s infinite normal none running twinkle;"></div><div class="star" style="width: 1.80182px; height: 1.80182px; left: 82.8292%; top: 62.2493%; opacity: 0.33; animation: 3.37s ease-in-out 3.63s infinite normal none running twinkle;"></div><div class="star" style="width: 1.94516px; height: 1.94516px; left: 66.8605%; top: 10.8323%; opacity: 0.54; animation: 3.27s ease-in-out 3.34s infinite normal none running twinkle;"></div><div class="star" style="width: 1.60717px; height: 1.60717px; left: 38.1855%; top: 39.6972%; opacity: 0.6; animation: 3.25s ease-in-out 2.53s infinite normal none running twinkle;"></div><div class="star" style="width: 1.40133px; height: 1.40133px; left: 35.399%; top: 84.1378%; opacity: 0.62; animation: 3.57s ease-in-out 2.09s infinite normal none running twinkle;"></div><div class="star" style="width: 1.99439px; height: 1.99439px; left: 3.85363%; top: 55.7045%; opacity: 0.59; animation: 2.79s ease-in-out 1.05s infinite normal none running twinkle;"></div><div class="star" style="width: 1.91053px; height: 1.91053px; left: 18.0728%; top: 93.8178%; opacity: 0.7; animation: 2.98s ease-in-out 1.8s infinite normal none running twinkle;"></div><div class="star" style="width: 1.77617px; height: 1.77617px; left: 74.7176%; top: 72.4412%; opacity: 0.3; animation: 3.98s ease-in-out 1.87s infinite normal none running twinkle;"></div><div class="star" style="width: 1.08241px; height: 1.08241px; left: 27.0943%; top: 56.4527%; opacity: 0.39; animation: 2.71s ease-in-out 1.36s infinite normal none running twinkle;"></div><div class="star" style="width: 1.46253px; height: 1.46253px; left: 66.6074%; top: 95.7565%; opacity: 0.49; animation: 2.72s ease-in-out 0.35s infinite normal none running twinkle;"></div><div class="star" style="width: 1.23759px; height: 1.23759px; left: 54.9404%; top: 47.7155%; opacity: 0.58; animation: 2.55s ease-in-out 3.59s infinite normal none running twinkle;"></div><div class="star" style="width: 1.19876px; height: 1.19876px; left: 58.3147%; top: 20.5528%; opacity: 0.4; animation: 2.88s ease-in-out 0.1s infinite normal none running twinkle;"></div><div class="star" style="width: 1.53293px; height: 1.53293px; left: 44.6436%; top: 27.598%; opacity: 0.64; animation: 2.02s ease-in-out 1.99s infinite normal none running twinkle;"></div><div class="star" style="width: 1.57387px; height: 1.57387px; left: 69.6029%; top: 6.87854%; opacity: 0.41; animation: 2.93s ease-in-out 2.62s infinite normal none running twinkle;"></div></div>
+<!-- Glitch Flash Overlay -->
+<div class="glitch-flash active" id="flash-overlay"></div>
+<!-- Main Content Container -->
+<main class="relative z-10 flex flex-col items-center justify-center min-h-screen w-full px-margin-desktop overflow-hidden"><div class="radial-glow"></div><div class="flex flex-col items-center justify-center min-h-screen w-full gap-stack-lg relative z-10"><div class="frosted-card mx-auto" id="terminal-block" style="width: 500px; padding: 36px 48px;"><div class="card-accent-line"></div><div class="card-dot top-2 left-2"></div><div class="card-dot top-2 right-2"></div><div class="card-dot bottom-2 left-2"></div><div class="card-dot bottom-2 right-2"></div><div class="relative z-20 w-full flex flex-col"><div class="w-full flex flex-col"><span class="font-label-sm text-[10px] text-[rgba(124,58,237,0.6)] mb-1">[SYS.BOOT]</span><div class="w-full border-t border-[rgba(124,58,237,0.4)] mb-stack-md"></div><div class="flex flex-col items-start min-h-[140px]" id="lines-container"><div class="line-item active completed"><span class="text-[#7c3aed] mr-3 font-bold">•</span><span class="">Initializing FORGE engine...</span></div><div class="line-item active completed"><span class="text-[#7c3aed] mr-3 font-bold">•</span><span class="">Reading genre parameters...</span></div><div class="line-item active completed"><span class="text-[#7c3aed] mr-3 font-bold">•</span><span class="">Calibrating atmosphere...</span></div><div class="line-item active completed"><span class="text-[#7c3aed] mr-3 font-bold">•</span><span class="">Loading UI components...</span></div><div class="line-item active completed"><span class="text-[#7c3aed] mr-3 font-bold">•</span><span class="">Rendering your world...</span></div><div class="line-item active completed"><span class="text-[#7c3aed] mr-3 font-bold">•</span><span class="">Interface ready.</span></div></div><div class="w-full border-t border-[rgba(124,58,237,0.4)] mt-stack-md"></div></div></div><div class="w-full h-[4px] bg-white/10 overflow-hidden mt-stack-lg opacity-0 transition-opacity duration-500 relative z-20" id="progress-bar-shell" style="opacity: 1;"><div class="progress-container" id="progress-fill" style="width: 100%;"></div></div></div><div class="relative z-20" id="branding"><h1 class="forge-title font-display-lg text-[64px] font-bold text-white tracking-widest visible">FORGE</h1></div></div></main>
+<!-- Percentage Counter -->
+<div class="fixed bottom-[24px] right-[24px] font-label-sm text-[13px] text-white/40 z-30" id="percentage-counter">100%</div>
+<!-- Overlay UI for Context -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-0 transition-opacity duration-1000 z-30" id="system-overlay" style="opacity: 1;">
+<div class="absolute top-0 w-full flex justify-between items-center px-margin-desktop py-4 bg-surface/20 backdrop-blur-md border-b border-white/5">
+<span class="font-label-sm text-primary tracking-tighter">ORION_SYSTEM // BOOT_ACTIVE</span>
+<span class="font-label-sm text-on-surface-variant">V.2.4.0_STABLE</span>
+</div>
+</div>
+<script>
+        // Particle Background Generation
+        const particleContainer = document.getElementById('particle-container');
+        for (let i = 0; i < 60; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 2 + 1;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.top = `${Math.random() * 100}%`;
+            particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            particleContainer.appendChild(particle);
+        }
+
+        // Star Field Generation
+        const starField = document.getElementById('star-field');
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 1 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            
+            const duration = (Math.random() * 2 + 2).toFixed(2);
+            const delay = (Math.random() * 4).toFixed(2);
+            const opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
+            
+            star.style.opacity = opacity;
+            star.style.animation = `twinkle ${duration}s ease-in-out ${delay}s infinite`;
+            starField.appendChild(star);
+        }
+
+        const messages = [
+            "Initializing FORGE engine...",
+            "Reading genre parameters...",
+            "Calibrating atmosphere...",
+            "Loading UI components...",
+            "Rendering your world...",
+            "Interface ready."
+        ];
+
+        const container = document.getElementById('lines-container');
+        const progressBarShell = document.getElementById('progress-bar-shell');
+        const progressFill = document.getElementById('progress-fill');
+        const branding = document.querySelector('.forge-title');
+        const overlay = document.getElementById('system-overlay');
+        const percentageCounter = document.getElementById('percentage-counter');
+        const flashOverlay = document.getElementById('flash-overlay');
+        const terminalBlock = document.getElementById('terminal-block');
+
+        function updateCounter(duration) {
+            let start = 0;
+            const end = 100;
+            const startTime = performance.now();
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentCount = Math.floor(progress * end);
+                percentageCounter.textContent = currentCount.toString().padStart(3, '0') + '%';
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        async function typeLine(text, isLast = false) {
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'line-item active typing';
+            
+            // Purple bullet
+            const bullet = document.createElement('span');
+            bullet.className = 'text-[#7c3aed] mr-3 font-bold';
+            bullet.textContent = '•';
+            lineDiv.appendChild(bullet);
+
+            const textSpan = document.createElement('span');
+            lineDiv.appendChild(textSpan);
+
+            // Blinking cursor ▮
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor-blink';
+            cursor.textContent = ''; 
+            lineDiv.appendChild(cursor);
+
+            container.appendChild(lineDiv);
+
+            // Typing effect
+            for (let i = 0; i <= text.length; i++) {
+                textSpan.textContent = text.slice(0, i);
+                await new Promise(r => setTimeout(r, 25));
+            }
+
+            // Line pause
+            await new Promise(r => setTimeout(r, 800));
+
+            // Clean up cursor and fade line if not last
+            if (!isLast) {
+                cursor.remove();
+                lineDiv.classList.remove('typing');
+                lineDiv.classList.add('completed');
+            } else {
+                // Keep cursor on last line for a moment then finalize
+                await new Promise(r => setTimeout(r, 1000));
+                cursor.remove();
+                lineDiv.classList.remove('typing');
+                lineDiv.classList.add('completed');
+
+                // GLITCH FLASH SEQUENCE
+                flashOverlay.classList.add('active');
+                terminalBlock.classList.add('terminal-glitch');
+                
+                setTimeout(() => {
+                    terminalBlock.classList.remove('terminal-glitch');
+                }, 60);
+
+                // Start brand reveal after glitch
+                setTimeout(() => {
+                    branding.classList.add('visible');
+                    overlay.style.opacity = '1';
+                }, 100);
+            }
+        }
+
+        async function startSequence() {
+            for (let i = 0; i < messages.length; i++) {
+                await typeLine(messages[i], i === messages.length - 1);
+                if (i < messages.length - 1) {
+                    await new Promise(r => setTimeout(r, 400));
+                }
+            }
+
+            // Sequence complete, show progress bar and start counter
+            setTimeout(() => {
+                progressBarShell.style.opacity = '1';
+                setTimeout(() => {
+                    progressFill.style.width = '100%';
+                    updateCounter(1500); // 1.5s fill
+                }, 100);
+                // Navigate to screen3 after progress bar completes
+                setTimeout(() => {
+                    window.location.href = 'screen3.html';
+                }, 2200);
+            }, 500);
+        }
+
+        window.onload = startSequence;
+    </script>
+
+
+</body></html>
